@@ -1,0 +1,52 @@
+services:
+  backend:
+    container_name: backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+      args:
+        - APP_PORT=${APP_PORT:-8000}
+    ports:
+      - ${APP_PORT:-8000}:${APP_PORT:-8000}
+    volumes:
+      - type: bind
+        source: ./backend
+        target: /var/www/html
+
+  # frontend:
+  #   container_name: frontend
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile
+  #     target: development
+  #     args:
+  #       - TARGET=production
+  #   ports:
+  #     - "3000:3000"
+  #   environment:
+  #     - NEXT_PUBLIC_BACKEND_URL=http://localhost:8000
+  #   volumes:
+  #     - ./frontend:/app:cached
+  #   depends_on:
+  #     - backend
+
+  db:
+    container_name: db
+    build:
+      context: ./db
+      dockerfile: Dockerfile
+    ports:
+      - "3306:3306"
+    volumes:
+      - "./db/data:/var/lib/mysql"
+    environment:
+      - "MYSQL_ROOT_PASSWORD=password"
+      - "MYSQL_DATABASE=laravel"
+
+#  local_ses:
+#    build:
+#      context: ./local_ses
+#      dockerfile: Dockerfile
+#    ports:
+#      - "8005:8005"
